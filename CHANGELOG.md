@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8bd262b] - 2026-12-31 13:17:00 IST
+
+- **Progression**: `d6025e2` --> `6aa669e` --> `8bd262b`
+- **Old Commit Hash**: `d6025e2`
+- **New Commit Hash**: `8bd262b`
+- **Timestamp (IST)**: `2026-12-31 13:17:00 IST`
+- **Commit Message**: `feat(symptoms): allow owners to submit pet symptoms and health photos`
+
+### Progression Summary
+Added `_SymptomReport` model and an interactive **Submit Symptoms & Health Photo** bottom sheet in `Source-Code/lib/screens/owner_dashboard_screen.dart`.
+Owners can select a pet, describe symptoms, pick a severity (`Mild`, `Moderate`, `Urgent`), and attach a health photo chip (`skin_rash.jpg`, `eye_check.jpg`, `paw_swelling.jpg`).
+Submitted reports display immediately under **Recent Symptom Reports** on the owner dashboard.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the pet symptoms and health photo submission flow.
+
+---
+
 ## [d6025e2] - 2026-12-31 13:15:00 IST
 
 - **Progression**: `291044c` --> `b25d2c2` --> `d6025e2`
