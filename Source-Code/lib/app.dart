@@ -5,6 +5,7 @@ import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/services_screen.dart';
 import 'theme/app_theme.dart';
+import 'widgets/responsive_container.dart';
 
 class PetTelehealthApp extends StatefulWidget {
   const PetTelehealthApp({super.key});
@@ -33,7 +34,9 @@ class _PetTelehealthAppState extends State<PetTelehealthApp> {
       darkTheme: AppTheme.dark,
       themeMode: _themeMode,
       home: Scaffold(
-        body: IndexedStack(index: _selectedIndex, children: destinations),
+        body: ResponsiveContainer(
+          child: IndexedStack(index: _selectedIndex, children: destinations),
+        ),
         bottomNavigationBar: NavigationBar(
           selectedIndex: _selectedIndex,
           onDestinationSelected: (index) =>
