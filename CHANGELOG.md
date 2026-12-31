@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [60a898c] - 2026-12-31 14:29:00 IST
+
+- **Progression**: `141aa81` --> `55ee2f3` --> `60a898c`
+- **Old Commit Hash**: `141aa81`
+- **New Commit Hash**: `60a898c`
+- **Timestamp (IST)**: `2026-12-31 14:29:00 IST`
+- **Commit Message**: `chore(android): update app label and permissions for APK build`
+
+### Progression Summary
+Updated `Source-Code/android/app/src/main/AndroidManifest.xml` app label to **PawCare Pet Telehealth**.
+Added `INTERNET`, `CAMERA`, and `RECORD_AUDIO` permissions required for Jitsi Meet video consultations on Android.
+Confirmed responsive mobile-friendly layout wrapper (`ResponsiveContainer`) and all feature screens are in place and ready for `flutter build apk --release`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes Android APK preparation for PawCare Pet Telehealth.
+
+---
+
 ## [141aa81] - 2026-12-31 14:27:00 IST
 
 - **Progression**: `dd9a136` --> `5ece780` --> `141aa81`
