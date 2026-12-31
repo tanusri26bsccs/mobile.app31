@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'video_consult_screen.dart';
 
 class _ConsultRequest {
   _ConsultRequest({
@@ -555,6 +556,25 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                         ),
                       ],
                       if (req.status == 'Accepted') ...[
+                        const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => VideoConsultScreen(
+                                    roomName: '${req.petName}-${req.ownerName}',
+                                    petName: req.petName,
+                                    participantLabel: 'Owner: ${req.ownerName}',
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.video_call),
+                            label: const Text('Join Jitsi Video Call'),
+                          ),
+                        ),
                         const SizedBox(height: 8),
                         Row(
                           children: [

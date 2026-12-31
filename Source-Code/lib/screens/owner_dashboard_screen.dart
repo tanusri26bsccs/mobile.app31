@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'video_consult_screen.dart';
 
 class _PetProfile {
   _PetProfile({
@@ -673,7 +674,19 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   }
 
   void _startConsult(String type) {
-    final targetPet = _pets.isNotEmpty ? _pets.first.name : 'your pet';
+    final targetPet = _pets.isNotEmpty ? _pets.first.name : 'My-Pet';
+    if (type == 'Video Consult') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => VideoConsultScreen(
+            roomName: '$targetPet-${widget.user.name}',
+            petName: targetPet,
+            participantLabel: 'Owner: ${widget.user.name}',
+          ),
+        ),
+      );
+      return;
+    }
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Starting $type for $targetPet. Connecting to a vet...'),
