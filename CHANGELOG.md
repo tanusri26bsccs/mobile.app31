@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [67ae8e4] - 2026-12-31 13:10:00 IST
+
+- **Progression**: `f2e57c1` --> `682b7fa` --> `67ae8e4`
+- **Old Commit Hash**: `f2e57c1`
+- **New Commit Hash**: `67ae8e4`
+- **Timestamp (IST)**: `2026-12-31 13:10:00 IST`
+- **Commit Message**: `feat(auth): add role-based login for pet owners and veterinarians`
+
+### Progression Summary
+Enhanced `Source-Code/lib/screens/login_screen.dart` with a `SegmentedButton<UserRole>` switcher for **Pet Owner** and **Veterinarian** accounts.
+Added role-specific sign-up fields (optional Pet Name for owners, required Vet License Number for veterinarians).
+Kept full email/password validation, show/hide password toggle, and login/sign-up switching.
+Updated the signed-in view to display the user's role badge, email, and pet name or license ID with a logout button.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the role-based login experience for both pet owners and veterinarians.
+
+---
+
 ## [f2e57c1] - 2026-12-31 13:09:00 IST
 
 - **Progression**: `d5282b6` --> `7caceab` --> `f2e57c1`
