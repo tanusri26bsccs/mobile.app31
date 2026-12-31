@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../services/auth_service.dart';
+import 'register_screen.dart';
+
 enum UserRole { petOwner, veterinarian }
 
 class LoginScreen extends StatefulWidget {
@@ -13,20 +16,29 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _extraController = TextEditingController();
+  final _authService = AuthService();
 
   UserRole _role = UserRole.petOwner;
-  bool _isSignUp = false;
   bool _obscurePassword = true;
-  bool _isLoggedIn = false;
-  String _signedInEmail = '';
-  String _signedInExtra = '';
+  bool _isSubmitting = false;
+  AuthUser? _currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSession();
+  }
+
+  Future<void> _loadSession() async {
+    final user = await _authService.getCurrentUser();
+    if (!mounted) return;
+    setState(() => _currentUser = user);
+  }
 
   @override
   void dispose() {
     _emailController.dispose();
     _passwordController.dispose();
-    _extraController.dispose();
     super.dispose();
   }
 
@@ -36,29 +48,49 @@ class _LoginScreenState extends State<LoginScreen> {
   IconData get _roleIcon =>
       _role == UserRole.petOwner ? Icons.pets : Icons.medical_services_outlined;
 
-  void _submit() {
+  Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    setState(() {
-      _signedInEmail = _emailController.text.trim();
-      _signedInExtra = _extraController.text.trim();
-      _isLoggedIn = true;
-    });
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          _isSignUp
-              ? '$_roleLabel account created for $_signedInEmail.'
-              : 'Welcome back, $_roleLabel ($_signedInEmail)!',
+    setState(() => _isSubmitting = true);
+
+    final user = await _authService.login(
+      email: _emailController.text,
+      password: _passwordController.text,
+    );
+
+    if (!mounted) return;
+    setState(() => _isSubmitting = false);
+
+    if (user == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Invalid email or password. Please register first.'),
         ),
-      ),
+      );
+      return;
+    }
+
+    setState(() => _currentUser = user);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Welcome back, ${user.name}!')),
     );
   }
 
-  void _logout() {
+  Future<void> _openRegister() async {
+    final registered = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => RegisterScreen(initialRole: _roleLabel),
+      ),
+    );
+    if (registered == true) {
+      await _loadSession();
+    }
+  }
+
+  Future<void> _logout() async {
+    await _authService.logout();
+    if (!mounted) return;
     setState(() {
-      _isLoggedIn = false;
-      _signedInEmail = '';
-      _signedInExtra = '';
+      _currentUser = null;
       _passwordController.clear();
     });
   }
@@ -67,8 +99,10 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final user = _currentUser;
 
-    if (_isLoggedIn) {
+    if (user != null) {
+      final isVet = user.role == 'Veterinarian';
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
@@ -83,42 +117,33 @@ class _LoginScreenState extends State<LoginScreen> {
                       radius: 34,
                       backgroundColor: colors.primaryContainer,
                       child: Icon(
-                        _roleIcon,
+                        isVet ? Icons.medical_services_outlined : Icons.pets,
                         size: 34,
                         color: colors.onPrimaryContainer,
                       ),
                     ),
                     const SizedBox(height: 14),
                     Chip(
-                      avatar: Icon(_roleIcon, size: 16),
-                      label: Text(_roleLabel),
+                      avatar: Icon(
+                        isVet ? Icons.medical_services_outlined : Icons.pets,
+                        size: 16,
+                      ),
+                      label: Text(user.role),
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Signed In',
+                      user.name,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         fontWeight: FontWeight.bold,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      _signedInEmail,
+                      user.email,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
-                    if (_signedInExtra.isNotEmpty) ...[
-                      const SizedBox(height: 6),
-                      Text(
-                        _role == UserRole.petOwner
-                            ? 'Pet: $_signedInExtra'
-                            : 'License ID: $_signedInExtra',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
                     const SizedBox(height: 20),
                     FilledButton.tonalIcon(
                       onPressed: _logout,
@@ -146,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 14),
           Text(
-            _isSignUp ? 'Create $_roleLabel Account' : '$_roleLabel Login',
+            '$_roleLabel Login',
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall?.copyWith(
               fontWeight: FontWeight.bold,
@@ -177,12 +202,8 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ],
             selected: {_role},
-            onSelectionChanged: (selection) {
-              setState(() {
-                _role = selection.first;
-                _extraController.clear();
-              });
-            },
+            onSelectionChanged: (selection) =>
+                setState(() => _role = selection.first),
           ),
           const SizedBox(height: 18),
           Card(
@@ -232,38 +253,13 @@ class _LoginScreenState extends State<LoginScreen> {
                         return null;
                       },
                     ),
-                    if (_isSignUp) ...[
-                      const SizedBox(height: 14),
-                      TextFormField(
-                        controller: _extraController,
-                        decoration: InputDecoration(
-                          labelText: _role == UserRole.petOwner
-                              ? 'Pet Name (optional)'
-                              : 'Vet License Number',
-                          prefixIcon: Icon(
-                            _role == UserRole.petOwner
-                                ? Icons.pets_outlined
-                                : Icons.badge_outlined,
-                          ),
-                        ),
-                        validator: (value) {
-                          if (_role == UserRole.veterinarian &&
-                              (value?.trim().isEmpty ?? true)) {
-                            return 'License number is required for veterinarians';
-                          }
-                          return null;
-                        },
-                      ),
-                    ],
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        onPressed: _submit,
+                        onPressed: _isSubmitting ? null : _submit,
                         child: Text(
-                          _isSignUp
-                              ? 'Sign Up as $_roleLabel'
-                              : 'Login as $_roleLabel',
+                          _isSubmitting ? 'Signing In...' : 'Login as $_roleLabel',
                         ),
                       ),
                     ),
@@ -274,12 +270,8 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
           const SizedBox(height: 12),
           TextButton(
-            onPressed: () => setState(() => _isSignUp = !_isSignUp),
-            child: Text(
-              _isSignUp
-                  ? 'Already have an account? Login'
-                  : 'New $_roleLabel? Create an account',
-            ),
+            onPressed: _openRegister,
+            child: const Text('New to PawCare? Create an account'),
           ),
         ],
       ),
