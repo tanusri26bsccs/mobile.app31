@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [604e555] - 2026-12-31 14:17:00 IST
+
+- **Progression**: `109884f` --> `ff681b3` --> `604e555`
+- **Old Commit Hash**: `109884f`
+- **New Commit Hash**: `604e555`
+- **Timestamp (IST)**: `2026-12-31 14:17:00 IST`
+- **Commit Message**: `feat(chat): add real-time chat between pet owners and veterinarians`
+
+### Progression Summary
+Created `Source-Code/lib/services/chat_service.dart` using `shared_preferences` for persistence and a `StreamController.broadcast()` stream for live message updates.
+Added `Source-Code/lib/screens/chat_screen.dart` with sender role badges, aligned message bubbles, timestamps, auto-scroll, and instant send.
+Connected **Chat** on `owner_dashboard_screen.dart` and **Live Chat** on accepted requests in `vet_dashboard_screen.dart` so both share the same room ID.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the real-time chat feature between pet owners and veterinarians.
+
+---
+
 ## [109884f] - 2026-12-31 13:59:00 IST
 
 - **Progression**: `62ba0cf` --> `e015e6f` --> `109884f`
