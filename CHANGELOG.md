@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [62ba0cf] - 2026-12-31 13:25:00 IST
+
+- **Progression**: `0622afb` --> `a7afe76` --> `62ba0cf`
+- **Old Commit Hash**: `0622afb`
+- **New Commit Hash**: `62ba0cf`
+- **Timestamp (IST)**: `2026-12-31 13:25:00 IST`
+- **Commit Message**: `feat(appointments): allow owners and vets to manage appointments`
+
+### Progression Summary
+Added a **Manage Appointment** bottom sheet in `Source-Code/lib/screens/owner_dashboard_screen.dart` so pet owners can **Reschedule** (new date/time) or **Cancel** any appointment.
+Added **Cancel** and **Mark Completed** controls for accepted appointments in `Source-Code/lib/screens/vet_dashboard_screen.dart`.
+Both dashboards update appointment statuses live with clear snackbar feedback.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes appointment management for both owners and veterinarians.
+
+---
+
 ## [0622afb] - 2026-12-31 13:23:00 IST
 
 - **Progression**: `232abf3` --> `32d6547` --> `0622afb`
