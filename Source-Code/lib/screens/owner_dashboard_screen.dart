@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import 'chat_screen.dart';
+import 'consultation_history_screen.dart';
 import 'urgent_care_screen.dart';
 import 'video_consult_screen.dart';
 
@@ -854,6 +855,21 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               onPressed: _openSymptomForm,
               icon: const Icon(Icons.add_a_photo_outlined),
               label: const Text('Submit Symptoms & Health Photo'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const ConsultationHistoryScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.history_edu_outlined),
+              label: const Text('View History, Advice & Prescriptions'),
             ),
           ),
           const SizedBox(height: 10),
