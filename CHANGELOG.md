@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [8f24c6c] - 2026-12-31 14:23:00 IST
+
+- **Progression**: `48ccc1d` --> `9f26c0a` --> `8f24c6c`
+- **Old Commit Hash**: `48ccc1d`
+- **New Commit Hash**: `8f24c6c`
+- **Timestamp (IST)**: `2026-12-31 14:23:00 IST`
+- **Commit Message**: `feat(appointments): add appointment confirmation dialog and reminders`
+
+### Progression Summary
+Added an **Appointment Confirmed** `AlertDialog` in `Source-Code/lib/screens/owner_dashboard_screen.dart` when a new appointment is booked, displaying the vet, service, date/time, and 30-minute reminder note.
+Added a **Consultation Reminders** toggle card under **Upcoming Appointments** allowing owners to turn reminders on or off with live feedback.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes appointment confirmation and consultation reminders.
+
+---
+
 ## [48ccc1d] - 2026-12-31 14:22:00 IST
 
 - **Progression**: `3957b79` --> `a4ec350` --> `48ccc1d`
