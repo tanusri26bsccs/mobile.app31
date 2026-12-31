@@ -2,6 +2,20 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 
+class _PetProfile {
+  _PetProfile({
+    required this.name,
+    required this.age,
+    required this.breed,
+    required this.animalType,
+  });
+
+  String name;
+  String age;
+  String breed;
+  String animalType;
+}
+
 class _AppointmentItem {
   const _AppointmentItem({
     required this.vetName,
@@ -31,10 +45,16 @@ class OwnerDashboardScreen extends StatefulWidget {
 }
 
 class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
-  String _petName = 'Buddy';
-  String _petSpecies = 'Golden Retriever • Dog';
-  String _petAge = '3 yrs';
-  String _petWeight = '28 kg';
+  static const _animalTypes = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Other'];
+
+  final List<_PetProfile> _pets = [
+    _PetProfile(
+      name: 'Buddy',
+      age: '3 yrs',
+      breed: 'Golden Retriever',
+      animalType: 'Dog',
+    ),
+  ];
 
   static const _appointments = [
     _AppointmentItem(
@@ -51,100 +71,160 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     ),
   ];
 
-  void _editPetDetails() {
-    final nameCtrl = TextEditingController(text: _petName);
-    final speciesCtrl = TextEditingController(text: _petSpecies);
-    final ageCtrl = TextEditingController(text: _petAge);
-    final weightCtrl = TextEditingController(text: _petWeight);
+  void _openPetForm({int? editIndex}) {
+    final isEditing = editIndex != null;
+    final existing = isEditing ? _pets[editIndex] : null;
+    final nameCtrl = TextEditingController(text: existing?.name ?? '');
+    final ageCtrl = TextEditingController(text: existing?.age ?? '');
+    final breedCtrl = TextEditingController(text: existing?.breed ?? '');
+    var selectedType = existing?.animalType ?? _animalTypes.first;
 
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
       builder: (sheetContext) {
-        return Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            MediaQuery.of(sheetContext).viewInsets.bottom + 24,
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Edit Pet Details',
-                style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isEditing ? 'Edit Pet' : 'Add New Pet',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
                     ),
-              ),
-              const SizedBox(height: 14),
-              TextField(
-                controller: nameCtrl,
-                decoration: const InputDecoration(labelText: 'Pet Name'),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: speciesCtrl,
-                decoration: const InputDecoration(labelText: 'Breed & Species'),
-              ),
-              const SizedBox(height: 10),
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: ageCtrl,
-                      decoration: const InputDecoration(labelText: 'Age'),
+                    const SizedBox(height: 14),
+                    TextField(
+                      controller: nameCtrl,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: const InputDecoration(
+                        labelText: 'Pet Name',
+                        prefixIcon: Icon(Icons.pets_outlined),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: weightCtrl,
-                      decoration: const InputDecoration(labelText: 'Weight'),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: ageCtrl,
+                            decoration: const InputDecoration(
+                              labelText: 'Age',
+                              prefixIcon: Icon(Icons.cake_outlined),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: TextField(
+                            controller: breedCtrl,
+                            textCapitalization: TextCapitalization.words,
+                            decoration: const InputDecoration(
+                              labelText: 'Breed',
+                              prefixIcon: Icon(Icons.badge_outlined),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: () {
-                    setState(() {
-                      if (nameCtrl.text.trim().isNotEmpty) {
-                        _petName = nameCtrl.text.trim();
-                      }
-                      if (speciesCtrl.text.trim().isNotEmpty) {
-                        _petSpecies = speciesCtrl.text.trim();
-                      }
-                      if (ageCtrl.text.trim().isNotEmpty) {
-                        _petAge = ageCtrl.text.trim();
-                      }
-                      if (weightCtrl.text.trim().isNotEmpty) {
-                        _petWeight = weightCtrl.text.trim();
-                      }
-                    });
-                    Navigator.pop(sheetContext);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Pet details updated.')),
-                    );
-                  },
-                  child: const Text('Save Changes'),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Animal Type',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _animalTypes
+                          .map(
+                            (type) => ChoiceChip(
+                              label: Text(type),
+                              selected: selectedType == type,
+                              onSelected: (_) =>
+                                  setSheetState(() => selectedType = type),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () {
+                          final name = nameCtrl.text.trim();
+                          final age = ageCtrl.text.trim();
+                          final breed = breedCtrl.text.trim();
+                          if (name.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please enter your pet’s name.'),
+                              ),
+                            );
+                            return;
+                          }
+                          setState(() {
+                            if (isEditing) {
+                              _pets[editIndex]
+                                ..name = name
+                                ..age = age.isEmpty ? 'Unknown' : age
+                                ..breed = breed.isEmpty ? 'Mixed' : breed
+                                ..animalType = selectedType;
+                            } else {
+                              _pets.add(
+                                _PetProfile(
+                                  name: name,
+                                  age: age.isEmpty ? 'Unknown' : age,
+                                  breed: breed.isEmpty ? 'Mixed' : breed,
+                                  animalType: selectedType,
+                                ),
+                              );
+                            }
+                          });
+                          Navigator.pop(sheetContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                isEditing
+                                    ? '$name updated.'
+                                    : '$name added to your pets.',
+                              ),
+                            ),
+                          );
+                        },
+                        child: Text(isEditing ? 'Save Changes' : 'Add Pet'),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
   }
 
   void _startConsult(String type) {
+    final targetPet = _pets.isNotEmpty ? _pets.first.name : 'your pet';
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Starting $type for $_petName. Connecting to a vet...'),
+        content: Text('Starting $type for $targetPet. Connecting to a vet...'),
       ),
     );
   }
@@ -188,76 +268,79 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             ],
           ),
           const SizedBox(height: 20),
-          Card(
-            color: colors.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundColor: colors.primary,
-                        foregroundColor: colors.onPrimary,
-                        child: const Icon(Icons.pets, size: 28),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _petName,
-                              style: theme.textTheme.titleLarge?.copyWith(
-                                color: colors.onPrimaryContainer,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                            Text(
-                              _petSpecies,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                color: colors.onPrimaryContainer,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: 'Edit Pet',
-                        onPressed: _editPetDetails,
-                        icon: Icon(
-                          Icons.edit_outlined,
-                          color: colors.onPrimaryContainer,
-                        ),
-                      ),
-                    ],
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'My Pets (${_pets.length})',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
                   ),
-                  const SizedBox(height: 14),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      Chip(
-                        avatar: const Icon(Icons.cake_outlined, size: 16),
-                        label: Text('Age: $_petAge'),
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: () => _openPetForm(),
+                icon: const Icon(Icons.add),
+                label: const Text('Add Pet'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < _pets.length; i++) ...[
+            Card(
+              color: colors.primaryContainer,
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 24,
+                      backgroundColor: colors.primary,
+                      foregroundColor: colors.onPrimary,
+                      child: const Icon(Icons.pets, size: 24),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            _pets[i].name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              color: colors.onPrimaryContainer,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            '${_pets[i].breed} • ${_pets[i].age}',
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onPrimaryContainer,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Chip(
+                            label: Text(_pets[i].animalType),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
                       ),
-                      Chip(
-                        avatar: const Icon(Icons.monitor_weight_outlined, size: 16),
-                        label: Text('Weight: $_petWeight'),
+                    ),
+                    IconButton(
+                      tooltip: 'Edit Pet',
+                      onPressed: () => _openPetForm(editIndex: i),
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        color: colors.onPrimaryContainer,
                       ),
-                      const Chip(
-                        avatar: Icon(Icons.verified_outlined, size: 16),
-                        label: Text('Vaccinated'),
-                      ),
-                    ],
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 22),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 12),
           Text(
             'Start a Consultation',
             style: theme.textTheme.titleMedium?.copyWith(
