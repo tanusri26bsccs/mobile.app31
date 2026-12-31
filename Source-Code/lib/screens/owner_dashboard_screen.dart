@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
 import 'chat_screen.dart';
+import 'urgent_care_screen.dart';
 import 'video_consult_screen.dart';
 
 class _PetProfile {
@@ -853,6 +854,25 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               onPressed: _openSymptomForm,
               icon: const Icon(Icons.add_a_photo_outlined),
               label: const Text('Submit Symptoms & Health Photo'),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.tonalIcon(
+              style: FilledButton.styleFrom(
+                backgroundColor: colors.errorContainer,
+                foregroundColor: colors.onErrorContainer,
+              ),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const UrgentCareScreen(),
+                  ),
+                );
+              },
+              icon: const Icon(Icons.emergency_outlined),
+              label: const Text('Urgent Care & Emergency Guide'),
             ),
           ),
           if (_reports.isNotEmpty) ...[
