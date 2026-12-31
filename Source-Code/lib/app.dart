@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'screens/about_screen.dart';
 import 'screens/home_screen.dart';
-import 'screens/pets_screen.dart';
-import 'screens/records_screen.dart';
-import 'screens/vets_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/services_screen.dart';
 import 'theme/app_theme.dart';
 
 class PetTelehealthApp extends StatefulWidget {
@@ -20,10 +20,10 @@ class _PetTelehealthAppState extends State<PetTelehealthApp> {
   @override
   Widget build(BuildContext context) {
     final destinations = <Widget>[
-      HomeScreen(onFindVet: () => setState(() => _selectedIndex = 1)),
-      const VetsScreen(),
-      const PetsScreen(),
-      const RecordsScreen(),
+      HomeScreen(onFindVet: () => setState(() => _selectedIndex = 2)),
+      const AboutScreen(),
+      const ServicesScreen(),
+      const LoginScreen(),
     ];
 
     return MaterialApp(
@@ -45,19 +45,19 @@ class _PetTelehealthAppState extends State<PetTelehealthApp> {
               label: 'Home',
             ),
             NavigationDestination(
-              icon: Icon(Icons.video_call_outlined),
-              selectedIcon: Icon(Icons.video_call),
-              label: 'Vets',
+              icon: Icon(Icons.info_outline),
+              selectedIcon: Icon(Icons.info),
+              label: 'About',
             ),
             NavigationDestination(
-              icon: Icon(Icons.pets_outlined),
-              selectedIcon: Icon(Icons.pets),
-              label: 'Pets',
+              icon: Icon(Icons.medical_services_outlined),
+              selectedIcon: Icon(Icons.medical_services),
+              label: 'Services',
             ),
             NavigationDestination(
-              icon: Icon(Icons.folder_shared_outlined),
-              selectedIcon: Icon(Icons.folder_shared),
-              label: 'Records',
+              icon: Icon(Icons.login_outlined),
+              selectedIcon: Icon(Icons.login),
+              label: 'Login',
             ),
           ],
         ),
