@@ -31,7 +31,7 @@ class _SymptomReport {
 }
 
 class _AppointmentItem {
-  const _AppointmentItem({
+  _AppointmentItem({
     required this.vetName,
     required this.service,
     required this.dateTime,
@@ -40,8 +40,8 @@ class _AppointmentItem {
 
   final String vetName;
   final String service;
-  final String dateTime;
-  final String status;
+  String dateTime;
+  String status;
 }
 
 class OwnerDashboardScreen extends StatefulWidget {
@@ -92,13 +92,13 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   ];
 
   final List<_AppointmentItem> _appointments = [
-    const _AppointmentItem(
+    _AppointmentItem(
       vetName: 'Dr. Maya Patel',
       service: 'Video Consultation',
       dateTime: 'Today, 4:30 PM',
       status: 'Confirmed',
     ),
-    const _AppointmentItem(
+    _AppointmentItem(
       vetName: 'Dr. Arjun Rao',
       service: 'Nutrition Checkup',
       dateTime: 'Fri, 11:00 AM',
@@ -584,6 +584,94 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     );
   }
 
+  void _manageAppointment(_AppointmentItem appt) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        final theme = Theme.of(sheetContext);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Manage Appointment',
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text('${appt.service} • ${appt.vetName}'),
+              Text(
+                '${appt.dateTime} (${appt.status})',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        setState(() => appt.status = 'Cancelled');
+                        Navigator.pop(sheetContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Appointment cancelled.'),
+                          ),
+                        );
+                      },
+                      child: const Text('Cancel'),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () async {
+                        final pickedDate = await showDatePicker(
+                          context: sheetContext,
+                          initialDate:
+                              DateTime.now().add(const Duration(days: 1)),
+                          firstDate: DateTime.now(),
+                          lastDate:
+                              DateTime.now().add(const Duration(days: 90)),
+                        );
+                        if (pickedDate == null || !sheetContext.mounted) return;
+                        final pickedTime = await showTimePicker(
+                          context: sheetContext,
+                          initialTime: const TimeOfDay(hour: 11, minute: 0),
+                        );
+                        if (pickedTime == null || !sheetContext.mounted) return;
+                        final formatted =
+                            '${pickedDate.day}/${pickedDate.month}/${pickedDate.year}, ${pickedTime.format(sheetContext)}';
+                        setState(() {
+                          appt.dateTime = formatted;
+                          appt.status = 'Rescheduled';
+                        });
+                        Navigator.pop(sheetContext);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'Appointment rescheduled to $formatted.',
+                            ),
+                          ),
+                        );
+                      },
+                      child: const Text('Reschedule'),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   void _startConsult(String type) {
     final targetPet = _pets.isNotEmpty ? _pets.first.name : 'your pet';
     ScaffoldMessenger.of(context).showSnackBar(
@@ -834,6 +922,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 subtitle: Text('${appt.vetName} • ${appt.dateTime}'),
+                onTap: () => _manageAppointment(appt),
                 trailing: Chip(
                   label: Text(
                     appt.status,

@@ -554,6 +554,28 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                           ],
                         ),
                       ],
+                      if (req.status == 'Accepted') ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                onPressed: () =>
+                                    _updateStatus(req, 'Cancelled'),
+                                child: const Text('Cancel'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FilledButton.tonal(
+                                onPressed: () =>
+                                    _updateStatus(req, 'Completed'),
+                                child: const Text('Mark Completed'),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
                     ],
                   ),
                 ),
