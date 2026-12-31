@@ -78,14 +78,27 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   final List<_SymptomReport> _reports = [];
 
-  static const _appointments = [
-    _AppointmentItem(
+  static const _vets = [
+    'Dr. Maya Patel',
+    'Dr. Arjun Rao',
+    'Dr. Elena Roy',
+    'Dr. Kabir Sen',
+  ];
+
+  static const _consultTypes = [
+    'Video Consultation',
+    'Quick Chat',
+    'Nutrition Checkup',
+  ];
+
+  final List<_AppointmentItem> _appointments = [
+    const _AppointmentItem(
       vetName: 'Dr. Maya Patel',
       service: 'Video Consultation',
       dateTime: 'Today, 4:30 PM',
       status: 'Confirmed',
     ),
-    _AppointmentItem(
+    const _AppointmentItem(
       vetName: 'Dr. Arjun Rao',
       service: 'Nutrition Checkup',
       dateTime: 'Fri, 11:00 AM',
@@ -410,6 +423,167 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     );
   }
 
+  void _openBookingSheet() {
+    var selectedVet = _vets.first;
+    var selectedService = _consultTypes.first;
+    var selectedDate = DateTime.now().add(const Duration(days: 1));
+    var selectedTime = const TimeOfDay(hour: 10, minute: 30);
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final dateText =
+                '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+            final timeText = selectedTime.format(sheetContext);
+
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Book Appointment',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Select Veterinarian',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _vets
+                          .map(
+                            (vet) => ChoiceChip(
+                              label: Text(vet),
+                              selected: selectedVet == vet,
+                              onSelected: (_) =>
+                                  setSheetState(() => selectedVet = vet),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Consultation Type',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _consultTypes
+                          .map(
+                            (type) => ChoiceChip(
+                              label: Text(type),
+                              selected: selectedService == type,
+                              onSelected: (_) =>
+                                  setSheetState(() => selectedService = type),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showDatePicker(
+                                context: sheetContext,
+                                initialDate: selectedDate,
+                                firstDate: DateTime.now(),
+                                lastDate: DateTime.now()
+                                    .add(const Duration(days: 90)),
+                              );
+                              if (picked != null) {
+                                setSheetState(() => selectedDate = picked);
+                              }
+                            },
+                            icon: const Icon(Icons.calendar_today_outlined),
+                            label: Text(dateText),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            onPressed: () async {
+                              final picked = await showTimePicker(
+                                context: sheetContext,
+                                initialTime: selectedTime,
+                              );
+                              if (picked != null) {
+                                setSheetState(() => selectedTime = picked);
+                              }
+                            },
+                            icon: const Icon(Icons.access_time),
+                            label: Text(timeText),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          final formatted = '$dateText, $timeText';
+                          setState(() {
+                            _appointments.insert(
+                              0,
+                              _AppointmentItem(
+                                vetName: selectedVet,
+                                service: selectedService,
+                                dateTime: formatted,
+                                status: 'Scheduled',
+                              ),
+                            );
+                          });
+                          Navigator.pop(sheetContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Appointment booked with $selectedVet for $formatted.',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.check_circle_outline),
+                        label: const Text('Confirm Appointment'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _startConsult(String type) {
     final targetPet = _pets.isNotEmpty ? _pets.first.name : 'your pet';
     ScaffoldMessenger.of(context).showSnackBar(
@@ -622,11 +796,22 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             ],
           ],
           const SizedBox(height: 22),
-          Text(
-            'Upcoming Appointments',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Upcoming Appointments',
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              FilledButton.tonalIcon(
+                onPressed: _openBookingSheet,
+                icon: const Icon(Icons.calendar_month_outlined),
+                label: const Text('Book'),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           for (final appt in _appointments) ...[
