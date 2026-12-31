@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [ac1c8f9] - 2026-12-31 13:12:00 IST
+
+- **Progression**: `67ae8e4` --> `946dec5` --> `ac1c8f9`
+- **Old Commit Hash**: `67ae8e4`
+- **New Commit Hash**: `ac1c8f9`
+- **Timestamp (IST)**: `2026-12-31 13:12:00 IST`
+- **Commit Message**: `feat(auth): add registration page connected to local auth service`
+
+### Progression Summary
+Created `Source-Code/lib/services/auth_service.dart` using `shared_preferences` to persist registered users and the active login session offline.
+Added `Source-Code/lib/screens/register_screen.dart` with Full Name, Email, Password, and role selector (**Pet Owner** / **Veterinarian**) connected to `AuthService.register()`.
+Updated `Source-Code/lib/screens/login_screen.dart` to authenticate against `AuthService.login()`, persist sessions via `getCurrentUser()` / `logout()`, and navigate to `RegisterScreen`.
+Prevented duplicate email registration and displayed clear validation and feedback messages.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the registration page and offline authentication flow.
+
+---
+
 ## [67ae8e4] - 2026-12-31 13:10:00 IST
 
 - **Progression**: `f2e57c1` --> `682b7fa` --> `67ae8e4`
