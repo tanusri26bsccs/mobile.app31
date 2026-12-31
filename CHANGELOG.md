@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f1190e7] - 2026-12-31 13:18:00 IST
+
+- **Progression**: `8bd262b` --> `afbf403` --> `f1190e7`
+- **Old Commit Hash**: `8bd262b`
+- **New Commit Hash**: `f1190e7`
+- **Timestamp (IST)**: `2026-12-31 13:18:00 IST`
+- **Commit Message**: `feat(vet): add veterinarian dashboard for pet details and consult requests`
+
+### Progression Summary
+Created `Source-Code/lib/screens/vet_dashboard_screen.dart` with a personalized vet header (`Dr. <name>`), logout button, and live summary cards (`Pending Requests`, `Accepted Today`).
+Added a **Consultation Requests** feed with pet name, breed, owner, symptoms, severity, and attached photo chips.
+Added a **View Pet** bottom sheet showing full pet details and **Accept** / **Decline** actions that update status live.
+Connected `Source-Code/lib/screens/login_screen.dart` so signed-in **Veterinarian** accounts route directly to `VetDashboardScreen`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the veterinarian dashboard experience.
+
+---
+
 ## [8bd262b] - 2026-12-31 13:17:00 IST
 
 - **Progression**: `d6025e2` --> `6aa669e` --> `8bd262b`
