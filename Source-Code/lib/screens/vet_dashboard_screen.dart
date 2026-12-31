@@ -1,8 +1,47 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../services/auth_service.dart';
 import 'chat_screen.dart';
 import 'video_consult_screen.dart';
+
+class _Prescription {
+  const _Prescription({
+    required this.petName,
+    required this.ownerName,
+    required this.medication,
+    required this.dosage,
+    required this.recommendations,
+    required this.date,
+  });
+
+  final String petName;
+  final String ownerName;
+  final String medication;
+  final String dosage;
+  final String recommendations;
+  final String date;
+
+  Map<String, dynamic> toJson() => {
+        'petName': petName,
+        'ownerName': ownerName,
+        'medication': medication,
+        'dosage': dosage,
+        'recommendations': recommendations,
+        'date': date,
+      };
+
+  factory _Prescription.fromJson(Map<String, dynamic> json) => _Prescription(
+        petName: json['petName'] as String? ?? '',
+        ownerName: json['ownerName'] as String? ?? '',
+        medication: json['medication'] as String? ?? '',
+        dosage: json['dosage'] as String? ?? '',
+        recommendations: json['recommendations'] as String? ?? '',
+        date: json['date'] as String? ?? '',
+      );
+}
 
 class _ConsultRequest {
   _ConsultRequest({
@@ -45,15 +84,149 @@ class VetDashboardScreen extends StatefulWidget {
 }
 
 class _VetDashboardScreenState extends State<VetDashboardScreen> {
+  static const _prescriptionsKey = 'pawcare_prescriptions';
+
   late String _vetName;
   String _qualification = 'BVSc & AH, MVSc';
   String _experience = '7 years';
   String _specialization = 'Small Animal Medicine';
+  List<_Prescription> _prescriptions = [];
 
   @override
   void initState() {
     super.initState();
     _vetName = widget.user.name;
+    _loadPrescriptions();
+  }
+
+  Future<void> _loadPrescriptions() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString(_prescriptionsKey);
+    if (raw == null || raw.isEmpty || !mounted) return;
+    final list = jsonDecode(raw) as List<dynamic>;
+    setState(() {
+      _prescriptions = list
+          .map((e) => _Prescription.fromJson(e as Map<String, dynamic>))
+          .toList();
+    });
+  }
+
+  Future<void> _savePrescriptions() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _prescriptionsKey,
+      jsonEncode(_prescriptions.map((p) => p.toJson()).toList()),
+    );
+  }
+
+  void _openPrescriptionForm(_ConsultRequest req) {
+    final medCtrl = TextEditingController();
+    final dosageCtrl = TextEditingController();
+    final recCtrl = TextEditingController();
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: EdgeInsets.fromLTRB(
+            20,
+            4,
+            20,
+            MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Create Prescription • ${req.petName}',
+                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                const SizedBox(height: 14),
+                TextField(
+                  controller: medCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Medication Name',
+                    prefixIcon: Icon(Icons.medication_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: dosageCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Dosage & Frequency',
+                    hintText: 'e.g. 1 tablet twice daily for 5 days',
+                    prefixIcon: Icon(Icons.schedule_outlined),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: recCtrl,
+                  maxLines: 3,
+                  decoration: const InputDecoration(
+                    labelText: 'Treatment Recommendations',
+                    hintText: 'Care instructions, diet, follow-up...',
+                    alignLabelWithHint: true,
+                  ),
+                ),
+                const SizedBox(height: 18),
+                SizedBox(
+                  width: double.infinity,
+                  child: FilledButton.icon(
+                    onPressed: () async {
+                      final med = medCtrl.text.trim();
+                      final rec = recCtrl.text.trim();
+                      if (med.isEmpty && rec.isEmpty) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Enter a medication or recommendation.',
+                            ),
+                          ),
+                        );
+                        return;
+                      }
+                      final now = DateTime.now();
+                      final item = _Prescription(
+                        petName: req.petName,
+                        ownerName: req.ownerName,
+                        medication: med.isEmpty ? 'Care Plan' : med,
+                        dosage: dosageCtrl.text.trim().isEmpty
+                            ? 'As directed'
+                            : dosageCtrl.text.trim(),
+                        recommendations: rec.isEmpty
+                            ? 'Monitor symptoms and follow up if needed.'
+                            : rec,
+                        date: '${now.day}/${now.month}/${now.year}',
+                      );
+                      setState(() => _prescriptions.insert(0, item));
+                      await _savePrescriptions();
+                      if (!sheetContext.mounted) return;
+                      Navigator.pop(sheetContext);
+                      if (!mounted) return;
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text(
+                            'Prescription saved for ${req.petName}.',
+                          ),
+                        ),
+                      );
+                    },
+                    icon: const Icon(Icons.save_outlined),
+                    label: const Text('Save Prescription'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   final List<_ConsultRequest> _requests = [
@@ -602,6 +775,15 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                           ],
                         ),
                         const SizedBox(height: 8),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: () => _openPrescriptionForm(req),
+                            icon: const Icon(Icons.description_outlined),
+                            label: const Text('Create Prescription'),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
                         Row(
                           children: [
                             Expanded(
@@ -628,6 +810,64 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
               ),
             ),
             const SizedBox(height: 12),
+          ],
+          if (_prescriptions.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text(
+              'Saved Prescriptions (${_prescriptions.length})',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final rx in _prescriptions) ...[
+              Card(
+                color: colors.secondaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '${rx.petName} • ${rx.medication}',
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                color: colors.onSecondaryContainer,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            rx.date,
+                            style: theme.textTheme.labelSmall?.copyWith(
+                              color: colors.onSecondaryContainer,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        'Dosage: ${rx.dosage}',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colors.onSecondaryContainer,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        rx.recommendations,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSecondaryContainer,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
           ],
         ],
       ),
