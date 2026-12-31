@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3957b79] - 2026-12-31 14:21:00 IST
+
+- **Progression**: `630d18c` --> `3f1c408` --> `3957b79`
+- **Old Commit Hash**: `630d18c`
+- **New Commit Hash**: `3957b79`
+- **Timestamp (IST)**: `2026-12-31 14:21:00 IST`
+- **Commit Message**: `feat(emergency): add urgent care page guiding owners to veterinary clinics`
+
+### Progression Summary
+Created `Source-Code/lib/screens/urgent_care_screen.dart` with a prominent emergency warning banner explaining when to visit a clinic instead of using telehealth.
+Added a **When to Visit a Clinic Immediately** red-flag checklist and a **Before You Leave** first-aid tips card.
+Added **Nearby Emergency Clinics** cards with 24/7 hours, distance, and one-tap **Copy Phone** / **Copy Address** buttons.
+Linked `UrgentCareScreen` from a highlighted **Urgent Care & Emergency Guide** button on `owner_dashboard_screen.dart`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the urgent care and emergency clinic guidance page.
+
+---
+
 ## [630d18c] - 2026-12-31 14:19:00 IST
 
 - **Progression**: `604e555` --> `183847c` --> `630d18c`
