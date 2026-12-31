@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d6025e2] - 2026-12-31 13:15:00 IST
+
+- **Progression**: `291044c` --> `b25d2c2` --> `d6025e2`
+- **Old Commit Hash**: `291044c`
+- **New Commit Hash**: `d6025e2`
+- **Timestamp (IST)**: `2026-12-31 13:15:00 IST`
+- **Commit Message**: `feat(pets): allow owners to add, edit, and view pet profiles`
+
+### Progression Summary
+Updated `Source-Code/lib/screens/owner_dashboard_screen.dart` with a `_PetProfile` list so owners can view multiple pets.
+Added an **Add Pet** button and reusable bottom sheet form for creating and editing pets with **Name**, **Age**, **Breed**, and **Animal Type** (`Dog`, `Cat`, `Bird`, `Rabbit`, `Other`).
+Added validation for required pet name and instant UI updates with confirmation snackbars.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the add, edit, and view workflow for pet profiles.
+
+---
+
 ## [291044c] - 2026-12-31 13:14:00 IST
 
 - **Progression**: `ac1c8f9` --> `5f171ce` --> `291044c`
