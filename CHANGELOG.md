@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [bb125b4] - 2026-12-31 14:24:00 IST
+
+- **Progression**: `8f24c6c` --> `f5b1062` --> `bb125b4`
+- **Old Commit Hash**: `8f24c6c`
+- **New Commit Hash**: `bb125b4`
+- **Timestamp (IST)**: `2026-12-31 14:24:00 IST`
+- **Commit Message**: `feat(search): allow owners to search vets by name and specialization`
+
+### Progression Summary
+Added `_VetDirectoryEntry` and a live **Find a Veterinarian** search section in `Source-Code/lib/screens/owner_dashboard_screen.dart`.
+Owners can filter veterinarians in real time by **name** or **specialization**, with a quick clear button and empty-state feedback.
+Each matching vet card displays specialization, experience, rating, and a **Book** shortcut to schedule an appointment.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the veterinarian search feature.
+
+---
+
 ## [8f24c6c] - 2026-12-31 14:23:00 IST
 
 - **Progression**: `48ccc1d` --> `9f26c0a` --> `8f24c6c`
