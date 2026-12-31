@@ -16,6 +16,20 @@ class _PetProfile {
   String animalType;
 }
 
+class _SymptomReport {
+  const _SymptomReport({
+    required this.petName,
+    required this.symptoms,
+    required this.severity,
+    this.photoLabel,
+  });
+
+  final String petName;
+  final String symptoms;
+  final String severity;
+  final String? photoLabel;
+}
+
 class _AppointmentItem {
   const _AppointmentItem({
     required this.vetName,
@@ -46,6 +60,12 @@ class OwnerDashboardScreen extends StatefulWidget {
 
 class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
   static const _animalTypes = ['Dog', 'Cat', 'Bird', 'Rabbit', 'Other'];
+  static const _severities = ['Mild', 'Moderate', 'Urgent'];
+  static const _samplePhotos = [
+    'skin_rash.jpg',
+    'eye_check.jpg',
+    'paw_swelling.jpg',
+  ];
 
   final List<_PetProfile> _pets = [
     _PetProfile(
@@ -55,6 +75,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
       animalType: 'Dog',
     ),
   ];
+
+  final List<_SymptomReport> _reports = [];
 
   static const _appointments = [
     _AppointmentItem(
@@ -220,6 +242,174 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     );
   }
 
+  void _openSymptomForm() {
+    final symptomsCtrl = TextEditingController();
+    var selectedPet = _pets.isNotEmpty ? _pets.first.name : 'My Pet';
+    var selectedSeverity = _severities.first;
+    String? attachedPhoto;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                20,
+                4,
+                20,
+                MediaQuery.of(sheetContext).viewInsets.bottom + 24,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Submit Symptoms & Photo',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 12),
+                    if (_pets.isNotEmpty) ...[
+                      Text(
+                        'Select Pet',
+                        style: Theme.of(sheetContext)
+                            .textTheme
+                            .labelLarge
+                            ?.copyWith(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 6),
+                      Wrap(
+                        spacing: 8,
+                        children: _pets
+                            .map(
+                              (pet) => ChoiceChip(
+                                label: Text(pet.name),
+                                selected: selectedPet == pet.name,
+                                onSelected: (_) => setSheetState(
+                                  () => selectedPet = pet.name,
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                      const SizedBox(height: 12),
+                    ],
+                    TextField(
+                      controller: symptomsCtrl,
+                      maxLines: 3,
+                      decoration: const InputDecoration(
+                        labelText: 'Describe Symptoms',
+                        hintText: 'e.g. scratching ear, low appetite...',
+                        alignLabelWithHint: true,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Severity',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      children: _severities
+                          .map(
+                            (level) => ChoiceChip(
+                              label: Text(level),
+                              selected: selectedSeverity == level,
+                              onSelected: (_) => setSheetState(
+                                () => selectedSeverity = level,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Health Photo',
+                      style: Theme.of(sheetContext)
+                          .textTheme
+                          .labelLarge
+                          ?.copyWith(fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: _samplePhotos
+                          .map(
+                            (photo) => ActionChip(
+                              avatar: Icon(
+                                attachedPhoto == photo
+                                    ? Icons.check_circle
+                                    : Icons.add_a_photo_outlined,
+                                size: 16,
+                              ),
+                              label: Text(photo),
+                              onPressed: () => setSheetState(() {
+                                attachedPhoto =
+                                    attachedPhoto == photo ? null : photo;
+                              }),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                    const SizedBox(height: 18),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton.icon(
+                        onPressed: () {
+                          final text = symptomsCtrl.text.trim();
+                          if (text.isEmpty) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Please describe the symptoms.'),
+                              ),
+                            );
+                            return;
+                          }
+                          setState(() {
+                            _reports.insert(
+                              0,
+                              _SymptomReport(
+                                petName: selectedPet,
+                                symptoms: text,
+                                severity: selectedSeverity,
+                                photoLabel: attachedPhoto,
+                              ),
+                            );
+                          });
+                          Navigator.pop(sheetContext);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Symptom report submitted for $selectedPet.',
+                              ),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.send_outlined),
+                        label: const Text('Submit Report'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   void _startConsult(String type) {
     final targetPet = _pets.isNotEmpty ? _pets.first.name : 'your pet';
     ScaffoldMessenger.of(context).showSnackBar(
@@ -367,6 +557,70 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: _openSymptomForm,
+              icon: const Icon(Icons.add_a_photo_outlined),
+              label: const Text('Submit Symptoms & Health Photo'),
+            ),
+          ),
+          if (_reports.isNotEmpty) ...[
+            const SizedBox(height: 22),
+            Text(
+              'Recent Symptom Reports',
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            for (final report in _reports) ...[
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              report.petName,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          Chip(
+                            label: Text(
+                              report.severity,
+                              style: theme.textTheme.labelSmall,
+                            ),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        report.symptoms,
+                        style: theme.textTheme.bodyMedium,
+                      ),
+                      if (report.photoLabel != null) ...[
+                        const SizedBox(height: 8),
+                        Chip(
+                          avatar: const Icon(Icons.image_outlined, size: 16),
+                          label: Text(report.photoLabel!),
+                          visualDensity: VisualDensity.compact,
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
+            ],
+          ],
           const SizedBox(height: 22),
           Text(
             'Upcoming Appointments',
