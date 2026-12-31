@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [0622afb] - 2026-12-31 13:23:00 IST
+
+- **Progression**: `232abf3` --> `32d6547` --> `0622afb`
+- **Old Commit Hash**: `232abf3`
+- **New Commit Hash**: `0622afb`
+- **Timestamp (IST)**: `2026-12-31 13:23:00 IST`
+- **Commit Message**: `feat(appointments): allow owners to select vets and book date and time`
+
+### Progression Summary
+Added a **Book** button and interactive **Book Appointment** bottom sheet in `Source-Code/lib/screens/owner_dashboard_screen.dart`.
+Owners can select a veterinarian (`Dr. Maya Patel`, `Dr. Arjun Rao`, `Dr. Elena Roy`, `Dr. Kabir Sen`), choose a consultation type, and pick both **Date** (`showDatePicker`) and **Time** (`showTimePicker`).
+Confirmed bookings are inserted live at the top of **Upcoming Appointments** with a confirmation snackbar.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the vet selection and appointment booking flow.
+
+---
+
 ## [232abf3] - 2026-12-31 13:21:00 IST
 
 - **Progression**: `c8a333c` --> `cec4f97` --> `232abf3`
