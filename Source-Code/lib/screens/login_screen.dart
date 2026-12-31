@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'owner_dashboard_screen.dart';
 import 'register_screen.dart';
 
 enum UserRole { petOwner, veterinarian }
@@ -103,6 +104,9 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (user != null) {
       final isVet = user.role == 'Veterinarian';
+      if (!isVet) {
+        return OwnerDashboardScreen(user: user, onLogout: _logout);
+      }
       return SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(24),
