@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [291044c] - 2026-12-31 13:14:00 IST
+
+- **Progression**: `ac1c8f9` --> `5f171ce` --> `291044c`
+- **Old Commit Hash**: `ac1c8f9`
+- **New Commit Hash**: `291044c`
+- **Timestamp (IST)**: `2026-12-31 13:14:00 IST`
+- **Commit Message**: `feat(dashboard): add pet owner dashboard with pet details and appointments`
+
+### Progression Summary
+Created `Source-Code/lib/screens/owner_dashboard_screen.dart` displaying a personalized owner greeting and logout action.
+Added an editable **Pet Details** card (name, breed/species, age, weight, vaccination badge) with an interactive edit bottom sheet.
+Added **Start a Consultation** quick actions (`Video`, `Chat`) and an **Upcoming Appointments** list with status chips.
+Connected `Source-Code/lib/screens/login_screen.dart` so signed-in pet owners land directly on `OwnerDashboardScreen`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the pet owner dashboard experience.
+
+---
+
 ## [ac1c8f9] - 2026-12-31 13:12:00 IST
 
 - **Progression**: `67ae8e4` --> `946dec5` --> `ac1c8f9`
