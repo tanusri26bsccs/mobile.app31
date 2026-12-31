@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'chat_screen.dart';
 import 'video_consult_screen.dart';
 
 class _PetProfile {
@@ -682,6 +683,19 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             roomName: '$targetPet-${widget.user.name}',
             petName: targetPet,
             participantLabel: 'Owner: ${widget.user.name}',
+          ),
+        ),
+      );
+      return;
+    }
+    if (type == 'Quick Chat') {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(
+            roomId: '$targetPet-${widget.user.name}',
+            petName: targetPet,
+            currentUserName: widget.user.name,
+            currentUserRole: widget.user.role,
           ),
         ),
       );

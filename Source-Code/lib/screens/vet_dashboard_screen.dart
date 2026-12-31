@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import 'chat_screen.dart';
 import 'video_consult_screen.dart';
 
 class _ConsultRequest {
@@ -557,23 +558,48 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                       ],
                       if (req.status == 'Accepted') ...[
                         const SizedBox(height: 8),
-                        SizedBox(
-                          width: double.infinity,
-                          child: FilledButton.icon(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute<void>(
-                                  builder: (_) => VideoConsultScreen(
-                                    roomName: '${req.petName}-${req.ownerName}',
-                                    petName: req.petName,
-                                    participantLabel: 'Owner: ${req.ownerName}',
-                                  ),
-                                ),
-                              );
-                            },
-                            icon: const Icon(Icons.video_call),
-                            label: const Text('Join Jitsi Video Call'),
-                          ),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton.icon(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => VideoConsultScreen(
+                                        roomName:
+                                            '${req.petName}-${req.ownerName}',
+                                        petName: req.petName,
+                                        participantLabel:
+                                            'Owner: ${req.ownerName}',
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.video_call),
+                                label: const Text('Video Call'),
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: FilledButton.tonalIcon(
+                                onPressed: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => ChatScreen(
+                                        roomId:
+                                            '${req.petName}-${req.ownerName}',
+                                        petName: req.petName,
+                                        currentUserName: _vetName,
+                                        currentUserRole: 'Veterinarian',
+                                      ),
+                                    ),
+                                  );
+                                },
+                                icon: const Icon(Icons.chat_bubble_outline),
+                                label: const Text('Live Chat'),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 8),
                         Row(
