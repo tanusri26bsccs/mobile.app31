@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [48ccc1d] - 2026-12-31 14:22:00 IST
+
+- **Progression**: `3957b79` --> `a4ec350` --> `48ccc1d`
+- **Old Commit Hash**: `3957b79`
+- **New Commit Hash**: `48ccc1d`
+- **Timestamp (IST)**: `2026-12-31 14:22:00 IST`
+- **Commit Message**: `feat(history): allow owners to view past consultations, advice, and prescriptions`
+
+### Progression Summary
+Created `Source-Code/lib/screens/consultation_history_screen.dart` to display saved **Prescriptions** (loaded from `shared_preferences` key `pawcare_prescriptions`).
+Added a **Previous Consultations & Advice** section with consultation type chips, dates, reasons, and veterinary care advice.
+Linked `ConsultationHistoryScreen` from the **View History, Advice & Prescriptions** button on `owner_dashboard_screen.dart`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the consultation history, advice, and prescription viewer for pet owners.
+
+---
+
 ## [3957b79] - 2026-12-31 14:21:00 IST
 
 - **Progression**: `630d18c` --> `3f1c408` --> `3957b79`
