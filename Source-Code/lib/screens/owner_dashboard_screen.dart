@@ -34,6 +34,20 @@ class _SymptomReport {
   final String? photoLabel;
 }
 
+class _VetDirectoryEntry {
+  const _VetDirectoryEntry({
+    required this.name,
+    required this.specialization,
+    required this.experience,
+    required this.rating,
+  });
+
+  final String name;
+  final String specialization;
+  final String experience;
+  final String rating;
+}
+
 class _AppointmentItem {
   _AppointmentItem({
     required this.vetName,
@@ -82,12 +96,48 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
 
   final List<_SymptomReport> _reports = [];
 
+  static const _vetDirectory = [
+    _VetDirectoryEntry(
+      name: 'Dr. Maya Patel',
+      specialization: 'Small Animal Medicine',
+      experience: '8 yrs exp',
+      rating: '4.9',
+    ),
+    _VetDirectoryEntry(
+      name: 'Dr. Arjun Rao',
+      specialization: 'Pet Nutrition & Wellness',
+      experience: '6 yrs exp',
+      rating: '4.8',
+    ),
+    _VetDirectoryEntry(
+      name: 'Dr. Elena Roy',
+      specialization: 'Dermatology & Skin Care',
+      experience: '10 yrs exp',
+      rating: '4.9',
+    ),
+    _VetDirectoryEntry(
+      name: 'Dr. Kabir Sen',
+      specialization: 'Exotic Pets & Rabbits',
+      experience: '5 yrs exp',
+      rating: '4.7',
+    ),
+  ];
+
+  final _vetSearchCtrl = TextEditingController();
+  String _vetQuery = '';
+
   static const _vets = [
     'Dr. Maya Patel',
     'Dr. Arjun Rao',
     'Dr. Elena Roy',
     'Dr. Kabir Sen',
   ];
+
+  @override
+  void dispose() {
+    _vetSearchCtrl.dispose();
+    super.dispose();
+  }
 
   bool _remindersEnabled = true;
 
@@ -958,6 +1008,89 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
             ],
           ],
           const SizedBox(height: 22),
+          const SizedBox(height: 22),
+          Text(
+            'Find a Veterinarian',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          TextField(
+            controller: _vetSearchCtrl,
+            onChanged: (value) => setState(() => _vetQuery = value.trim()),
+            decoration: InputDecoration(
+              hintText: 'Search by vet name or specialization...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _vetQuery.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _vetSearchCtrl.clear();
+                        setState(() => _vetQuery = '');
+                      },
+                    )
+                  : null,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Builder(
+            builder: (context) {
+              final q = _vetQuery.toLowerCase();
+              final matches = q.isEmpty
+                  ? _vetDirectory
+                  : _vetDirectory
+                      .where(
+                        (v) =>
+                            v.name.toLowerCase().contains(q) ||
+                            v.specialization.toLowerCase().contains(q),
+                      )
+                      .toList();
+              if (matches.isEmpty) {
+                return Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Text(
+                      'No veterinarians match "$_vetQuery".',
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                );
+              }
+              return Column(
+                children: [
+                  for (final vet in matches) ...[
+                    Card(
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: colors.primaryContainer,
+                          child: Icon(
+                            Icons.medical_services_outlined,
+                            color: colors.onPrimaryContainer,
+                          ),
+                        ),
+                        title: Text(
+                          vet.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        subtitle: Text(
+                          '${vet.specialization} • ${vet.experience} • ★ ${vet.rating}',
+                        ),
+                        trailing: FilledButton.tonal(
+                          onPressed: _openBookingSheet,
+                          child: const Text('Book'),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                  ],
+                ],
+              );
+            },
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
