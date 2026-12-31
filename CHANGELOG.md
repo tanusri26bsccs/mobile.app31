@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [d5282b6] - 2026-12-31 13:06:00 IST
+
+- **Progression**: `ef6b8e6` --> `92e476f` --> `d5282b6`
+- **Old Commit Hash**: `ef6b8e6`
+- **New Commit Hash**: `d5282b6`
+- **Timestamp (IST)**: `2026-12-31 13:06:00 IST`
+- **Commit Message**: `feat(nav): add functional Home, About, Services, and Login navigation`
+
+### Progression Summary
+Updated `Source-Code/lib/app.dart` bottom navigation to `Home`, `About`, `Services`, and `Login` (wiring Home CTA directly to Services).
+Added `about_screen.dart` with PawCare's mission, 3-step guide, and contact support details.
+Added `services_screen.dart` with category filter chips (`All`, `Consult`, `Wellness`, `Urgent`) and an interactive booking bottom sheet.
+Added `login_screen.dart` with email/password validation, sign-up toggle, show/hide password, and signed-in profile view with logout; updated `test/widget_test.dart`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing template and previous screen files remain preserved without deletions.
+The commit covers the four functional navigation screens and updated app shell routing.
+
+---
+
 ## [ef6b8e6] - 2026-12-31 13:03:00 IST
 
 - **Progression**: `31f0145` --> `27dc4ff` --> `ef6b8e6`
