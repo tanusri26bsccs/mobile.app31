@@ -89,6 +89,8 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     'Dr. Kabir Sen',
   ];
 
+  bool _remindersEnabled = true;
+
   static const _consultTypes = [
     'Video Consultation',
     'Quick Chat',
@@ -566,11 +568,20 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                             );
                           });
                           Navigator.pop(sheetContext);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                          showDialog<void>(
+                            context: context,
+                            builder: (dialogContext) => AlertDialog(
+                              icon: const Icon(Icons.check_circle_outline),
+                              title: const Text('Appointment Confirmed'),
                               content: Text(
-                                'Appointment booked with $selectedVet for $formatted.',
+                                'Your $selectedService with $selectedVet is confirmed for $formatted.\n\nA consultation reminder has been scheduled 30 minutes before start.',
                               ),
+                              actions: [
+                                FilledButton(
+                                  onPressed: () => Navigator.pop(dialogContext),
+                                  child: const Text('Got it'),
+                                ),
+                              ],
                             ),
                           );
                         },
@@ -964,6 +975,43 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
               ),
             ],
           ),
+          const SizedBox(height: 10),
+          Card(
+            color: colors.secondaryContainer,
+            child: SwitchListTile(
+              secondary: Icon(
+                Icons.notifications_active_outlined,
+                color: colors.onSecondaryContainer,
+              ),
+              title: Text(
+                'Consultation Reminders',
+                style: TextStyle(
+                  color: colors.onSecondaryContainer,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              subtitle: Text(
+                _remindersEnabled
+                    ? 'On — alerts 30 min before each visit'
+                    : 'Off — enable to receive reminders',
+                style: TextStyle(color: colors.onSecondaryContainer),
+              ),
+              value: _remindersEnabled,
+              onChanged: (value) {
+                setState(() => _remindersEnabled = value);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text(
+                      value
+                          ? 'Consultation reminders enabled.'
+                          : 'Consultation reminders paused.',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 10),
           const SizedBox(height: 10),
           for (final appt in _appointments) ...[
             Card(
