@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f2e57c1] - 2026-12-31 13:09:00 IST
+
+- **Progression**: `d5282b6` --> `7caceab` --> `f2e57c1`
+- **Old Commit Hash**: `d5282b6`
+- **New Commit Hash**: `f2e57c1`
+- **Timestamp (IST)**: `2026-12-31 13:09:00 IST`
+- **Commit Message**: `style(ui): apply pet-friendly theme and mobile responsive layout`
+
+### Progression Summary
+Refined `Source-Code/lib/theme/app_theme.dart` with a pet-friendly teal (`#0D9488`) and warm amber/coral (`#F97316`) Material 3 palette for light and dark modes.
+Added consistent styling for cards, filled buttons, text inputs, and the bottom navigation bar.
+Created `Source-Code/lib/widgets/responsive_container.dart` to keep layouts crisp and centered across phones, tablets, and web viewports.
+Wrapped the app shell body in `ResponsiveContainer` inside `Source-Code/lib/app.dart`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the pet-friendly design polish and responsive layout wrapper.
+
+---
+
 ## [d5282b6] - 2026-12-31 13:06:00 IST
 
 - **Progression**: `ef6b8e6` --> `92e476f` --> `d5282b6`
