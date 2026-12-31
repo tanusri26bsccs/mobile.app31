@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_service.dart';
+import '../services/data_store_service.dart';
 import 'chat_screen.dart';
 import 'consultation_history_screen.dart';
 import 'urgent_care_screen.dart';
@@ -132,6 +133,104 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
     'Dr. Elena Roy',
     'Dr. Kabir Sen',
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadOwnerData();
+  }
+
+  Future<void> _loadOwnerData() async {
+    final store = DataStoreService.instance;
+    final savedPets = await store.loadPets();
+    final savedAppointments = await store.loadAppointments();
+    final savedReports = await store.loadReports();
+    if (!mounted) return;
+    setState(() {
+      if (savedPets.isNotEmpty) {
+        _pets
+          ..clear()
+          ..addAll(
+            savedPets.map(
+              (p) => _PetProfile(
+                name: p['name'] as String? ?? 'Pet',
+                age: p['age'] as String? ?? 'Unknown',
+                breed: p['breed'] as String? ?? 'Mixed',
+                animalType: p['animalType'] as String? ?? 'Dog',
+              ),
+            ),
+          );
+      }
+      if (savedAppointments.isNotEmpty) {
+        _appointments
+          ..clear()
+          ..addAll(
+            savedAppointments.map(
+              (a) => _AppointmentItem(
+                vetName: a['vetName'] as String? ?? '',
+                service: a['service'] as String? ?? '',
+                dateTime: a['dateTime'] as String? ?? '',
+                status: a['status'] as String? ?? 'Scheduled',
+              ),
+            ),
+          );
+      }
+      if (savedReports.isNotEmpty) {
+        _reports
+          ..clear()
+          ..addAll(
+            savedReports.map(
+              (r) => _SymptomReport(
+                petName: r['petName'] as String? ?? '',
+                symptoms: r['symptoms'] as String? ?? '',
+                severity: r['severity'] as String? ?? 'Mild',
+                photoLabel: r['photoLabel'] as String?,
+              ),
+            ),
+          );
+      }
+    });
+  }
+
+  Future<void> _persistOwnerData() async {
+    final store = DataStoreService.instance;
+    await store.savePets(
+      _pets
+          .map(
+            (p) => {
+              'name': p.name,
+              'age': p.age,
+              'breed': p.breed,
+              'animalType': p.animalType,
+            },
+          )
+          .toList(),
+    );
+    await store.saveAppointments(
+      _appointments
+          .map(
+            (a) => {
+              'vetName': a.vetName,
+              'service': a.service,
+              'dateTime': a.dateTime,
+              'status': a.status,
+            },
+          )
+          .toList(),
+    );
+    await store.saveReports(
+      _reports
+          .map(
+            (r) => {
+              'petName': r.petName,
+              'symptoms': r.symptoms,
+              'severity': r.severity,
+              'photoLabel': r.photoLabel,
+            },
+          )
+          .toList(),
+    );
+  }
 
   @override
   void dispose() {
@@ -287,6 +386,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                               );
                             }
                           });
+                          _persistOwnerData();
                           Navigator.pop(sheetContext);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -456,6 +556,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                               ),
                             );
                           });
+                          _persistOwnerData();
                           Navigator.pop(sheetContext);
                           ScaffoldMessenger.of(context).showSnackBar(
                             SnackBar(
@@ -617,6 +718,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                               ),
                             );
                           });
+                          _persistOwnerData();
                           Navigator.pop(sheetContext);
                           showDialog<void>(
                             context: context,
@@ -682,6 +784,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                     child: OutlinedButton(
                       onPressed: () {
                         setState(() => appt.status = 'Cancelled');
+                        _persistOwnerData();
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -716,6 +819,7 @@ class _OwnerDashboardScreenState extends State<OwnerDashboardScreen> {
                           appt.dateTime = formatted;
                           appt.status = 'Rescheduled';
                         });
+                        _persistOwnerData();
                         Navigator.pop(sheetContext);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
