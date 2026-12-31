@@ -4,6 +4,26 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [109884f] - 2026-12-31 13:59:00 IST
+
+- **Progression**: `62ba0cf` --> `e015e6f` --> `109884f`
+- **Old Commit Hash**: `62ba0cf`
+- **New Commit Hash**: `109884f`
+- **Timestamp (IST)**: `2026-12-31 13:59:00 IST`
+- **Commit Message**: `feat(video): integrate Jitsi Meet video consultations and meeting links`
+
+### Progression Summary
+Created `Source-Code/lib/screens/video_consult_screen.dart` generating deterministic Jitsi Meet URLs (`https://meet.jit.si/PawCare-<room>`).
+Added a **Copy Jitsi Meeting Link** button (using `Clipboard.setData`), call status indicator, mic/camera toggle controls, and **Start/End Consultation** button.
+Wired **Video** consultation on `owner_dashboard_screen.dart` and **Join Jitsi Video Call** on accepted requests in `vet_dashboard_screen.dart` to open `VideoConsultScreen`.
+
+### Keylogger Report
+No new keylogger log files were staged or committed in this checkpoint.
+All existing project structure and template files remain preserved.
+This commit completes the Jitsi Meet video consultation integration.
+
+---
+
 ## [62ba0cf] - 2026-12-31 13:25:00 IST
 
 - **Progression**: `0622afb` --> `a7afe76` --> `62ba0cf`
