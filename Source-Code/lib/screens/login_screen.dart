@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../services/auth_service.dart';
 import 'owner_dashboard_screen.dart';
 import 'register_screen.dart';
+import 'vet_dashboard_screen.dart';
 
 enum UserRole { petOwner, veterinarian }
 
@@ -104,63 +105,10 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (user != null) {
       final isVet = user.role == 'Veterinarian';
-      if (!isVet) {
-        return OwnerDashboardScreen(user: user, onLogout: _logout);
+      if (isVet) {
+        return VetDashboardScreen(user: user, onLogout: _logout);
       }
-      return SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    CircleAvatar(
-                      radius: 34,
-                      backgroundColor: colors.primaryContainer,
-                      child: Icon(
-                        isVet ? Icons.medical_services_outlined : Icons.pets,
-                        size: 34,
-                        color: colors.onPrimaryContainer,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Chip(
-                      avatar: Icon(
-                        isVet ? Icons.medical_services_outlined : Icons.pets,
-                        size: 16,
-                      ),
-                      label: Text(user.role),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      user.name,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      user.email,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    FilledButton.tonalIcon(
-                      onPressed: _logout,
-                      icon: const Icon(Icons.logout),
-                      label: const Text('Log Out'),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      );
+      return OwnerDashboardScreen(user: user, onLogout: _logout);
     }
 
     return SafeArea(
