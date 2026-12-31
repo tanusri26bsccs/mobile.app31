@@ -257,9 +257,9 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                     child: OutlinedButton(
                       onPressed: () {
                         Navigator.pop(sheetContext);
-                        _updateStatus(req, 'Declined');
+                        _updateStatus(req, 'Rejected');
                       },
-                      child: const Text('Decline'),
+                      child: const Text('Reject'),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -540,8 +540,8 @@ class _VetDashboardScreenState extends State<VetDashboardScreen> {
                           children: [
                             Expanded(
                               child: OutlinedButton(
-                                onPressed: () => _updateStatus(req, 'Declined'),
-                                child: const Text('Decline'),
+                                onPressed: () => _updateStatus(req, 'Rejected'),
+                                child: const Text('Reject'),
                               ),
                             ),
                             const SizedBox(width: 10),
